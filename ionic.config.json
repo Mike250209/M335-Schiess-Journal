@@ -1,0 +1,7 @@
+{
+  "name": "M335-Schiess-Journal",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
