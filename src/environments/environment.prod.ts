@@ -1,5 +1,7 @@
+import { env } from './env';
+
 export const environment = {
   production: true,
-  supabaseUrl: 'https://yeiqypbntwbifykdaazh.supabase.co',
-  supabaseKey: 'sb_publishable_ctcjBQOUUa3us3_07b4Zuw_GqfoG8GW',
+  supabaseUrl: env.supabaseUrl,
+  supabaseKey: env.supabaseKey,
 };

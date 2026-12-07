@@ -2,8 +2,10 @@
 // `ng build` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
+import { env } from './env';
+
 export const environment = {
   production: false,
-  supabaseUrl: 'https://yeiqypbntwbifykdaazh.supabase.co',
-  supabaseKey: 'sb_publishable_ctcjBQOUUa3us3_07b4Zuw_GqfoG8GW',
+  supabaseUrl: env.supabaseUrl,
+  supabaseKey: env.supabaseKey,
 };

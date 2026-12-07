@@ -5,18 +5,27 @@
   "homepage": "https://ionicframework.com/",
   "scripts": {
     "ng": "ng",
+    "prestart": "npm run env",
     "start": "ng serve",
+    "prebuild": "npm run env",
     "build": "ng build",
+    "prewatch": "npm run env",
     "watch": "ng build --watch --configuration development",
     "lint": "npm run eslint && npm run typecheck:e2e && npm run prettier -- --check",
     "lint:fix": "npm run eslint -- --fix && npm run prettier -- --write",
+    "preeslint": "npm run env",
     "eslint": "ng lint --max-warnings 0",
     "prettier": "prettier \"**/*.{ts,html}\"",
     "typecheck:e2e": "tsc -p tsconfig.e2e.json",
     "test": "npm run test:unit && npm run test:e2e",
+    "pretest:unit": "npm run env",
     "test:unit": "ng test --no-watch",
+    "pretest:unit:watch": "npm run env",
     "test:unit:watch": "ng test --watch",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "env": "node scripts/set-env.mjs",
+    "ionic:serve:before": "npm run env",
+    "ionic:build:before": "npm run env"
   },
   "private": true,
   "dependencies": {
