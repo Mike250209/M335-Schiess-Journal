@@ -61,6 +61,13 @@
     </div>
     } @else { @for (schiessen of schiessenListe(); track schiessen.id) {
     <ion-item [routerLink]="['/tabs/uebersicht', schiessen.id]" detail="true">
+      <ion-thumbnail slot="start">
+        @if (schiessen.foto_pfad) {
+        <img [src]="fotoUrl(schiessen.foto_pfad)" alt="" loading="lazy" />
+        } @else {
+        <div class="kein-foto"><ion-icon name="image-outline" aria-hidden="true"></ion-icon></div>
+        }
+      </ion-thumbnail>
       <ion-label>
         <h2>{{ programmName(schiessen.programm_id) }}</h2>
         <p>

@@ -14,6 +14,9 @@ import type {
 
 type Tabelle = 'programm' | 'schiessstand' | 'schiessen';
 
+/** Storage-Bucket für die Fotos der Scheiben. */
+const FOTO_BUCKET = 'scheiben';
+
 @Injectable({ providedIn: 'root' })
 export class SupabaseService {
   readonly client: SupabaseClient = createClient(environment.supabaseUrl, environment.supabaseKey);
@@ -67,6 +70,22 @@ export class SupabaseService {
   }
   deleteSchiessen(id: string): Promise<void> {
     return this.remove('schiessen', id);
+  }
+
+  // ---------- Fotos (Storage) ----------
+  async uploadFoto(foto: Blob): Promise<string> {
+    const endung = foto.type === 'image/png' ? 'png' : 'jpg';
+    const pfad = `${crypto.randomUUID()}.${endung}`;
+    const { error } = await this.client.storage.from(FOTO_BUCKET).upload(pfad, foto, { contentType: foto.type });
+    if (error) throw error;
+    return pfad;
+  }
+  getFotoUrl(pfad: string): string {
+    return this.client.storage.from(FOTO_BUCKET).getPublicUrl(pfad).data.publicUrl;
+  }
+  async deleteFoto(pfad: string): Promise<void> {
+    const { error } = await this.client.storage.from(FOTO_BUCKET).remove([pfad]);
+    if (error) throw error;
   }
 
   // ---------- Allgemeine Hilfsmethoden ----------

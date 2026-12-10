@@ -7,6 +7,8 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
+  IonIcon,
+  IonImg,
   IonInput,
   IonLabel,
   IonNote,
@@ -21,8 +23,11 @@ import {
   IonToolbar,
   ToastController,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { cameraOutline, closeCircle, imagesOutline } from 'ionicons/icons';
 
 import type { NeuesSchiessen, Programm, Schiessstand } from '../../models/schiess-journal.models';
+import { KameraService } from '../../services/kamera.service';
 import { SupabaseService } from '../../services/supabase.service';
 import { keinZukunftsdatum, punkteImBereich } from '../../validators/schiessen.validators';
 
@@ -49,12 +54,15 @@ import { keinZukunftsdatum, punkteImBereich } from '../../validators/schiessen.v
     IonNote,
     IonText,
     IonSpinner,
+    IonIcon,
+    IonImg,
   ],
 })
 export class SchiessenFormPage {
   private readonly supabase = inject(SupabaseService);
   private readonly router = inject(Router);
   private readonly toastController = inject(ToastController);
+  private readonly kamera = inject(KameraService);
 
   /** Id aus der Route `uebersicht/:id/bearbeiten`. Ohne Id wird ein neues Schiessen erfasst. */
   readonly id = input<string>();
@@ -64,6 +72,12 @@ export class SchiessenFormPage {
   readonly schiessstaende = signal<Schiessstand[]>([]);
   readonly speichert = signal(false);
   readonly mentaleStufen = [1, 2, 3, 4, 5];
+
+  /** Neu aufgenommenes Foto, das beim Speichern hochgeladen wird. */
+  private neuesFoto: Blob | null = null;
+  /** Pfad des bereits gespeicherten Fotos (nur beim Bearbeiten). */
+  private gespeicherterFotoPfad: string | null = null;
+  readonly fotoVorschau = signal<string | null>(null);
 
   private readonly programmId = signal<string | null>(null);
   readonly gewaehltesProgramm = computed<Programm | undefined>(() =>
@@ -89,6 +103,7 @@ export class SchiessenFormPage {
   });
 
   constructor() {
+    addIcons({ cameraOutline, imagesOutline, closeCircle });
     // Bei einem Programmwechsel muss die Punkte-Obergrenze neu geprüft werden.
     this.formular.controls.programmId.valueChanges.subscribe((programmId) => {
       this.programmId.set(programmId);
@@ -121,6 +136,9 @@ export class SchiessenFormPage {
     this.speichert.set(true);
     try {
       const daten = this.formularDaten();
+      if (this.neuesFoto) {
+        daten.foto_pfad = await this.supabase.uploadFoto(this.neuesFoto);
+      }
       const id = this.id();
       if (id) {
         await this.supabase.updateSchiessen(id, daten);
@@ -139,13 +157,36 @@ export class SchiessenFormPage {
     }
   }
 
+  async fotografieren(): Promise<void> {
+    this.setzeFoto(await this.kamera.fotografieren());
+  }
+
+  async ausGalerieWaehlen(): Promise<void> {
+    this.setzeFoto(await this.kamera.ausGalerieWaehlen());
+  }
+
+  fotoEntfernen(): void {
+    this.neuesFoto = null;
+    this.gespeicherterFotoPfad = null;
+    this.fotoVorschau.set(null);
+  }
+
   zeigeFehler(feld: keyof typeof this.formular.controls): boolean {
     const control = this.formular.controls[feld];
     return control.invalid && control.touched;
   }
 
+  private setzeFoto(foto: Blob | null): void {
+    if (!foto) return;
+    this.neuesFoto = foto;
+    this.fotoVorschau.set(URL.createObjectURL(foto));
+  }
+
   private async ladeSchiessen(id: string): Promise<void> {
     const schiessen = await this.supabase.getSchiessenById(id);
+    this.neuesFoto = null;
+    this.gespeicherterFotoPfad = schiessen.foto_pfad;
+    this.fotoVorschau.set(schiessen.foto_pfad ? this.supabase.getFotoUrl(schiessen.foto_pfad) : null);
     this.formular.setValue({
       datum: schiessen.datum,
       art: schiessen.art === 'Wettkampf' ? 'Wettkampf' : 'Training',
@@ -173,6 +214,7 @@ export class SchiessenFormPage {
 
   private zuruecksetzen(): void {
     this.formular.reset({ datum: this.heute(), art: 'Training', notizen: '' });
+    this.fotoEntfernen();
   }
 
   private heute(): string {

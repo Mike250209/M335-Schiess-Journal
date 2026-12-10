@@ -35,3 +35,33 @@ ion-segment-button {
   margin-top: 8px;
   font-size: 0.8rem;
 }
+
+.foto {
+  margin-bottom: 16px;
+}
+
+.foto-vorschau {
+  position: relative;
+  margin-bottom: 8px;
+
+  ion-img {
+    max-height: 240px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+}
+
+.foto-entfernen {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.foto-buttons {
+  display: flex;
+  gap: 8px;
+
+  ion-button:first-child {
+    flex: 1;
+  }
+}

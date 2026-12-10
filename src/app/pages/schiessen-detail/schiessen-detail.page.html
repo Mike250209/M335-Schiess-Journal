@@ -8,7 +8,14 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  @if (schiessen(); as schiessen) {
+  @if (schiessen(); as schiessen) { @if (fotoUrl(); as fotoUrl) {
+  <a [href]="fotoUrl" target="_blank" rel="noopener" aria-label="Foto in voller Grösse öffnen">
+    <ion-img class="scheibe" [src]="fotoUrl" alt="Foto der Scheibe"></ion-img>
+  </a>
+  } @else {
+  <div class="scheibe kein-foto">Kein Foto der Scheibe</div>
+  }
+
   <div class="kopf">
     <div>
       <h1>{{ programm()?.name }}</h1>

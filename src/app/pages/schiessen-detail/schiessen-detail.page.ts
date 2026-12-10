@@ -11,6 +11,7 @@ import {
   IonGrid,
   IonHeader,
   IonIcon,
+  IonImg,
   IonItem,
   IonLabel,
   IonList,
@@ -50,6 +51,7 @@ import { berechneProzent } from '../../utils/statistik';
     IonRow,
     IonCol,
     IonSpinner,
+    IonImg,
   ],
 })
 export class SchiessenDetailPage {
@@ -65,6 +67,11 @@ export class SchiessenDetailPage {
   readonly programm = signal<Programm | null>(null);
   readonly schiessstand = signal<Schiessstand | null>(null);
   readonly sterne = [1, 2, 3, 4, 5];
+
+  readonly fotoUrl = computed(() => {
+    const pfad = this.schiessen()?.foto_pfad;
+    return pfad ? this.supabase.getFotoUrl(pfad) : null;
+  });
 
   readonly prozent = computed(() => {
     const schiessen = this.schiessen();
@@ -109,7 +116,11 @@ export class SchiessenDetailPage {
 
   private async loeschen(): Promise<void> {
     try {
+      const fotoPfad = this.schiessen()?.foto_pfad;
       await this.supabase.deleteSchiessen(this.id());
+      if (fotoPfad) {
+        await this.supabase.deleteFoto(fotoPfad);
+      }
       await this.zeigeMeldung('Schiessen gelöscht.', 'success');
       await this.router.navigate(['/tabs/uebersicht']);
     } catch {

@@ -22,12 +22,13 @@ import {
   IonRow,
   IonSpinner,
   IonText,
+  IonThumbnail,
   IonTitle,
   IonToolbar,
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, arrowDownOutline, arrowForwardOutline, arrowUpOutline } from 'ionicons/icons';
+import { add, arrowDownOutline, arrowForwardOutline, arrowUpOutline, imageOutline } from 'ionicons/icons';
 
 import type { Programm, Schiessen, Schiessstand } from '../../models/schiess-journal.models';
 import { SupabaseService } from '../../services/supabase.service';
@@ -61,6 +62,7 @@ import { berechneProzent, berechneStatistik } from '../../utils/statistik';
     IonIcon,
     IonFab,
     IonFabButton,
+    IonThumbnail,
   ],
 })
 export class UebersichtPage {
@@ -86,7 +88,7 @@ export class UebersichtPage {
   });
 
   constructor() {
-    addIcons({ add, arrowUpOutline, arrowDownOutline, arrowForwardOutline });
+    addIcons({ add, arrowUpOutline, arrowDownOutline, arrowForwardOutline, imageOutline });
   }
 
   ionViewWillEnter(): void {
@@ -104,6 +106,10 @@ export class UebersichtPage {
 
   standName(id: string | null): string {
     return this.schiessstaende().find((s) => s.id === id)?.name ?? 'Kein Stand';
+  }
+
+  fotoUrl(pfad: string): string {
+    return this.supabase.getFotoUrl(pfad);
   }
 
   prozent(schiessen: Schiessen): number {

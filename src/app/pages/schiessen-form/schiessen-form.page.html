@@ -107,6 +107,33 @@
           formControlName="notizen"
         ></ion-textarea>
       </div>
+
+      <ion-label class="feld-label">Foto der Scheibe (optional)</ion-label>
+      <div class="foto">
+        @if (fotoVorschau(); as vorschau) {
+        <div class="foto-vorschau">
+          <ion-img [src]="vorschau" alt="Foto der Scheibe"></ion-img>
+          <ion-button
+            fill="clear"
+            color="danger"
+            class="foto-entfernen"
+            (click)="fotoEntfernen()"
+            aria-label="Foto entfernen"
+          >
+            <ion-icon slot="icon-only" name="close-circle"></ion-icon>
+          </ion-button>
+        </div>
+        }
+        <div class="foto-buttons">
+          <ion-button fill="outline" (click)="fotografieren()">
+            <ion-icon slot="start" name="camera-outline"></ion-icon>
+            Scheibe fotografieren
+          </ion-button>
+          <ion-button fill="outline" (click)="ausGalerieWaehlen()" aria-label="Foto aus Galerie wählen">
+            <ion-icon slot="icon-only" name="images-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
     </div>
 
     <ion-button type="submit" expand="block" [disabled]="speichert()">
