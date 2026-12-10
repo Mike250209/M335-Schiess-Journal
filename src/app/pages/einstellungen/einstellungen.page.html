@@ -6,9 +6,44 @@
 
 <ion-content>
   <ion-list>
+    <ion-list-header>
+      <ion-label>Darstellung</ion-label>
+    </ion-list-header>
+    <ion-item>
+      <ion-icon slot="start" name="moon-outline" aria-hidden="true"></ion-icon>
+      <ion-toggle [checked]="einstellungen.darkMode()" (ionChange)="darkModeGeaendert($event)">Dark Mode</ion-toggle>
+    </ion-item>
+
+    <ion-list-header>
+      <ion-label>Erfassung</ion-label>
+    </ion-list-header>
+    <ion-item>
+      <ion-icon slot="start" name="ribbon-outline" aria-hidden="true"></ion-icon>
+      <ion-select
+        label="Standardprogramm"
+        placeholder="Keines"
+        interface="action-sheet"
+        [value]="einstellungen.standardProgrammId()"
+        (ionChange)="standardProgrammGeaendert($event)"
+      >
+        <ion-select-option [value]="null">Keines</ion-select-option>
+        @for (programm of programme(); track programm.id) {
+        <ion-select-option [value]="programm.id">{{ programm.name }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
     <ion-item routerLink="/tabs/einstellungen/schiessstaende" [detail]="true" button>
       <ion-icon slot="start" name="location-outline" aria-hidden="true"></ion-icon>
       <ion-label>Schiessstände verwalten</ion-label>
+    </ion-item>
+
+    <ion-list-header>
+      <ion-label>Info</ion-label>
+    </ion-list-header>
+    <ion-item>
+      <ion-icon slot="start" name="information-circle-outline" aria-hidden="true"></ion-icon>
+      <ion-label>App-Version</ion-label>
+      <ion-note slot="end">{{ appVersion }}</ion-note>
     </ion-item>
   </ion-list>
 </ion-content>

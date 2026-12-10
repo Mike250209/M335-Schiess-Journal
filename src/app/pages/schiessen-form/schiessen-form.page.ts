@@ -27,6 +27,7 @@ import { addIcons } from 'ionicons';
 import { cameraOutline, closeCircle, imagesOutline } from 'ionicons/icons';
 
 import type { NeuesSchiessen, Programm, Schiessstand } from '../../models/schiess-journal.models';
+import { EinstellungenService } from '../../services/einstellungen.service';
 import { KameraService } from '../../services/kamera.service';
 import { StandortService } from '../../services/standort.service';
 import { SupabaseService } from '../../services/supabase.service';
@@ -69,6 +70,7 @@ export class SchiessenFormPage {
   private readonly toastController = inject(ToastController);
   private readonly kamera = inject(KameraService);
   private readonly standort = inject(StandortService);
+  private readonly einstellungen = inject(EinstellungenService);
 
   /** Id aus der Route `uebersicht/:id/bearbeiten`. Ohne Id wird ein neues Schiessen erfasst. */
   readonly id = input<string>();
@@ -127,9 +129,12 @@ export class SchiessenFormPage {
       const id = this.id();
       if (id) {
         await this.ladeSchiessen(id);
-      } else if (!this.formular.controls.schiessstandId.value && this.hatStaendeMitKoordinaten()) {
+      } else {
+        this.setzeStandardProgramm();
         // Der Standort wird erst abgefragt, wenn es überhaupt einen Stand mit Koordinaten gibt.
-        await this.standVorschlagen();
+        if (!this.formular.controls.schiessstandId.value && this.hatStaendeMitKoordinaten()) {
+          await this.standVorschlagen();
+        }
       }
     } catch {
       await this.zeigeMeldung('Daten konnten nicht geladen werden.', 'danger');
@@ -184,6 +189,15 @@ export class SchiessenFormPage {
   zeigeFehler(feld: keyof typeof this.formular.controls): boolean {
     const control = this.formular.controls[feld];
     return control.invalid && control.touched;
+  }
+
+  /** Übernimmt das Standardprogramm aus den Einstellungen, falls noch keines gewählt ist. */
+  private setzeStandardProgramm(): void {
+    const standardProgrammId = this.einstellungen.standardProgrammId();
+    const existiert = this.programme().some((p) => p.id === standardProgrammId);
+    if (!this.formular.controls.programmId.value && existiert) {
+      this.formular.controls.programmId.setValue(standardProgrammId);
+    }
   }
 
   /** Wählt den nächsten gespeicherten Stand im Umkreis von 2 km anhand des GPS-Standorts vor. */
