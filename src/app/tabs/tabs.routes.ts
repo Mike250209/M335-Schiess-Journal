@@ -8,27 +8,40 @@ export const routes: Routes = [
     component: TabsPage,
     children: [
       {
-        path: 'tab1',
-        loadComponent: () => import('../tab1/tab1.page').then((m) => m.Tab1Page),
+        path: 'uebersicht',
+        loadComponent: () => import('../pages/uebersicht/uebersicht.page').then((m) => m.UebersichtPage),
       },
       {
-        path: 'tab2',
-        loadComponent: () => import('../tab2/tab2.page').then((m) => m.Tab2Page),
+        path: 'uebersicht/:id',
+        loadComponent: () =>
+          import('../pages/schiessen-detail/schiessen-detail.page').then((m) => m.SchiessenDetailPage),
       },
       {
-        path: 'tab3',
-        loadComponent: () => import('../tab3/tab3.page').then((m) => m.Tab3Page),
+        path: 'erfassen',
+        loadComponent: () => import('../pages/schiessen-form/schiessen-form.page').then((m) => m.SchiessenFormPage),
+      },
+      {
+        path: 'erfassen/:id',
+        loadComponent: () => import('../pages/schiessen-form/schiessen-form.page').then((m) => m.SchiessenFormPage),
+      },
+      {
+        path: 'einstellungen',
+        loadComponent: () => import('../pages/einstellungen/einstellungen.page').then((m) => m.EinstellungenPage),
+      },
+      {
+        path: 'einstellungen/schiessstaende',
+        loadComponent: () => import('../pages/schiessstaende/schiessstaende.page').then((m) => m.SchiessstaendePage),
       },
       {
         path: '',
-        redirectTo: '/tabs/tab1',
+        redirectTo: '/tabs/uebersicht',
         pathMatch: 'full',
       },
     ],
   },
   {
     path: '',
-    redirectTo: '/tabs/tab1',
+    redirectTo: '/tabs/uebersicht',
     pathMatch: 'full',
   },
 ];
