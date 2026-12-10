@@ -4,4 +4,83 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding"></ion-content>
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="aktualisieren($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-grid>
+    <ion-row>
+      <ion-col size="6">
+        <ion-card class="kennzahl">
+          <ion-card-content>
+            <p>Durchschnitt</p>
+            <h2>{{ statistik().durchschnitt ?? '–' }} %</h2>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="6">
+        <ion-card class="kennzahl">
+          <ion-card-content>
+            <p>Bestes Resultat</p>
+            <h2>{{ statistik().bestesResultat ?? '–' }} %</h2>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="6">
+        <ion-card class="kennzahl">
+          <ion-card-content>
+            <p>Trend (letzte 10)</p>
+            <h2>
+              @if (statistik().trend) {
+              <ion-icon [name]="trendIcon()" aria-hidden="true"></ion-icon>
+              {{ statistik().trend }} } @else { – }
+            </h2>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="6">
+        <ion-card class="kennzahl">
+          <ion-card-content>
+            <p>Schiessen {{ aktuellesJahr }}</p>
+            <h2>{{ statistik().anzahlDiesesJahr }}</h2>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <ion-list>
+    <ion-list-header>
+      <ion-label>Letzte Schiessen</ion-label>
+    </ion-list-header>
+
+    @if (laedt()) {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner></ion-spinner>
+    </div>
+    } @else { @for (schiessen of schiessenListe(); track schiessen.id) {
+    <ion-item [routerLink]="['/tabs/uebersicht', schiessen.id]" detail="true">
+      <ion-label>
+        <h2>{{ programmName(schiessen.programm_id) }}</h2>
+        <p>
+          {{ schiessen.datum | date: 'dd.MM.yyyy' }} · {{ schiessen.art }} · {{ standName(schiessen.schiessstand_id) }}
+        </p>
+      </ion-label>
+      <ion-note slot="end" class="resultat">{{ prozent(schiessen) }} %</ion-note>
+    </ion-item>
+    } @empty {
+    <ion-item lines="none">
+      <ion-text color="medium">
+        <p>Noch keine Schiessen erfasst. Tippe auf «+», um dein erstes Schiessen zu erfassen.</p>
+      </ion-text>
+    </ion-item>
+    } }
+  </ion-list>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/tabs/erfassen" aria-label="Neues Schiessen erfassen">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
