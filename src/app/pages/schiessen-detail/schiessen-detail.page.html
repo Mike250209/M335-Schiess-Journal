@@ -1,7 +1,64 @@
 <ion-header>
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/uebersicht" text="Zurück"></ion-back-button>
+    </ion-buttons>
     <ion-title>Detail</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding"></ion-content>
+<ion-content class="ion-padding">
+  @if (schiessen(); as schiessen) {
+  <div class="kopf">
+    <div>
+      <h1>{{ programm()?.name }}</h1>
+      <p>
+        {{ schiessen.datum | date: 'dd.MM.yyyy' }} · {{ schiessen.art }} · {{ schiessstand()?.name ?? 'Kein Stand' }}
+      </p>
+    </div>
+    <span class="prozent">{{ prozent() }} %</span>
+  </div>
+
+  <ion-list lines="full">
+    <ion-item>
+      <ion-label>Punkte</ion-label>
+      <ion-note slot="end">{{ schiessen.punkte }} / {{ programm()?.max_punkte }}</ion-note>
+    </ion-item>
+    <ion-item>
+      <ion-label>Mentale Verfassung</ion-label>
+      <div slot="end" class="sterne" [attr.aria-label]="schiessen.mentale_verfassung + ' von 5'">
+        @for (stern of sterne; track stern) {
+        <ion-icon [name]="stern <= schiessen.mentale_verfassung ? 'star' : 'star-outline'" color="warning"></ion-icon>
+        }
+      </div>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-label>
+        <h3>Notizen</h3>
+        <p class="notizen">{{ schiessen.notizen || 'Keine Notizen' }}</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ion-grid>
+    <ion-row>
+      <ion-col>
+        <ion-button expand="block" fill="outline" color="danger" (click)="loeschenBestaetigen()">
+          <ion-icon slot="start" name="trash-outline"></ion-icon>
+          Löschen
+        </ion-button>
+      </ion-col>
+      <ion-col>
+        <ion-button expand="block" (click)="bearbeiten()">
+          <ion-icon slot="start" name="create-outline"></ion-icon>
+          Bearbeiten
+        </ion-button>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+  } @else {
+  <div class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+  }
+</ion-content>
