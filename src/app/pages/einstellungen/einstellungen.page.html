@@ -4,4 +4,11 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding"></ion-content>
+<ion-content>
+  <ion-list>
+    <ion-item routerLink="/tabs/einstellungen/schiessstaende" [detail]="true" button>
+      <ion-icon slot="start" name="location-outline" aria-hidden="true"></ion-icon>
+      <ion-label>Schiessstände verwalten</ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

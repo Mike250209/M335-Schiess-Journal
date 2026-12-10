@@ -1,7 +1,114 @@
 <ion-header>
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/einstellungen" text="Zurück"></ion-back-button>
+    </ion-buttons>
     <ion-title>Schiessstände</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding"></ion-content>
+<ion-content>
+  <ion-list>
+    @for (stand of schiessstaende(); track stand.id) {
+    <ion-item-sliding #sliding>
+      <ion-item button (click)="bearbeiten(stand)" [detail]="true">
+        <ion-icon slot="start" name="location-outline" aria-hidden="true"></ion-icon>
+        <ion-label>
+          <h2>{{ stand.name }}</h2>
+          <p>
+            {{ stand.ort ?? 'Kein Ort' }} @if (distanzKm(stand) !== null) { · {{ distanzKm(stand) | number: '1.1-1' }}
+            km }
+          </p>
+        </ion-label>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option color="danger" (click)="loeschenBestaetigen(stand, sliding)">
+          <ion-icon slot="icon-only" name="trash-outline" aria-label="Löschen"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+    } @empty {
+    <ion-item lines="none">
+      <ion-text color="medium"><p>Noch keine Schiessstände erfasst.</p></ion-text>
+    </ion-item>
+    }
+  </ion-list>
+
+  <form class="ion-padding" [formGroup]="formular" (ngSubmit)="speichern()">
+    <ion-list-header class="ion-no-padding">
+      <ion-label>{{ bearbeiteterStand() ? 'Stand bearbeiten' : 'Neuer Stand' }}</ion-label>
+    </ion-list-header>
+
+    <div class="feld">
+      <ion-input
+        label="Name"
+        labelPlacement="stacked"
+        fill="outline"
+        placeholder="z.B. Schiessanlage Allschwil"
+        formControlName="name"
+        errorText="Bitte einen Namen mit höchstens 80 Zeichen eingeben."
+      ></ion-input>
+    </div>
+    <div class="feld">
+      <ion-input
+        label="Ort (optional)"
+        labelPlacement="stacked"
+        fill="outline"
+        formControlName="ort"
+        errorText="Höchstens 80 Zeichen."
+      ></ion-input>
+    </div>
+
+    <ion-grid class="ion-no-padding">
+      <ion-row>
+        <ion-col class="ion-padding-end">
+          <ion-input
+            type="number"
+            label="Breitengrad"
+            labelPlacement="stacked"
+            fill="outline"
+            placeholder="47.xxxx"
+            formControlName="latitude"
+            errorText="Wert zwischen -90 und 90."
+          ></ion-input>
+        </ion-col>
+        <ion-col>
+          <ion-input
+            type="number"
+            label="Längengrad"
+            labelPlacement="stacked"
+            fill="outline"
+            placeholder="7.xxxx"
+            formControlName="longitude"
+            errorText="Wert zwischen -180 und 180."
+          ></ion-input>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+    @if (formular.hasError('koordinatenUnvollstaendig') && (formular.touched || formular.dirty)) {
+    <ion-text color="danger" class="fehler">Bitte beide Koordinaten ausfüllen oder beide leer lassen.</ion-text>
+    }
+
+    <ion-button
+      expand="block"
+      fill="outline"
+      class="ion-margin-top"
+      (click)="standortUebernehmen()"
+      [disabled]="sucheStandort()"
+    >
+      @if (sucheStandort()) {
+      <ion-spinner name="dots"></ion-spinner>
+      } @else {
+      <ion-icon slot="start" name="locate-outline"></ion-icon>
+      Aktuellen Standort übernehmen }
+    </ion-button>
+
+    <ion-button type="submit" expand="block" [disabled]="speichert()">Stand speichern</ion-button>
+    @if (bearbeiteterStand(); as stand) {
+    <ion-button expand="block" fill="clear" (click)="abbrechen()">Abbrechen</ion-button>
+    <ion-button expand="block" fill="clear" color="danger" (click)="loeschenBestaetigen(stand)"
+      >Stand löschen</ion-button
+    >
+    }
+  </form>
+</ion-content>

@@ -57,6 +57,7 @@
           fill="outline"
           interface="action-sheet"
           formControlName="schiessstandId"
+          [helperText]="vorgeschlagenerStand() ? 'Vorgeschlagen anhand deines Standorts' : ''"
         >
           <ion-select-option [value]="null">Kein Stand</ion-select-option>
           @for (stand of schiessstaende(); track stand.id) {

@@ -28,8 +28,13 @@ import { cameraOutline, closeCircle, imagesOutline } from 'ionicons/icons';
 
 import type { NeuesSchiessen, Programm, Schiessstand } from '../../models/schiess-journal.models';
 import { KameraService } from '../../services/kamera.service';
+import { StandortService } from '../../services/standort.service';
 import { SupabaseService } from '../../services/supabase.service';
+import { findeNaechsten } from '../../utils/distanz';
 import { keinZukunftsdatum, punkteImBereich } from '../../validators/schiessen.validators';
+
+/** Ein Stand wird nur vorgeschlagen, wenn er höchstens so weit entfernt ist. */
+const MAX_DISTANZ_VORSCHLAG_KM = 2;
 
 @Component({
   selector: 'app-schiessen-form',
@@ -63,6 +68,7 @@ export class SchiessenFormPage {
   private readonly router = inject(Router);
   private readonly toastController = inject(ToastController);
   private readonly kamera = inject(KameraService);
+  private readonly standort = inject(StandortService);
 
   /** Id aus der Route `uebersicht/:id/bearbeiten`. Ohne Id wird ein neues Schiessen erfasst. */
   readonly id = input<string>();
@@ -78,6 +84,7 @@ export class SchiessenFormPage {
   /** Pfad des bereits gespeicherten Fotos (nur beim Bearbeiten). */
   private gespeicherterFotoPfad: string | null = null;
   readonly fotoVorschau = signal<string | null>(null);
+  readonly vorgeschlagenerStand = signal<Schiessstand | null>(null);
 
   private readonly programmId = signal<string | null>(null);
   readonly gewaehltesProgramm = computed<Programm | undefined>(() =>
@@ -120,6 +127,9 @@ export class SchiessenFormPage {
       const id = this.id();
       if (id) {
         await this.ladeSchiessen(id);
+      } else if (!this.formular.controls.schiessstandId.value && this.hatStaendeMitKoordinaten()) {
+        // Der Standort wird erst abgefragt, wenn es überhaupt einen Stand mit Koordinaten gibt.
+        await this.standVorschlagen();
       }
     } catch {
       await this.zeigeMeldung('Daten konnten nicht geladen werden.', 'danger');
@@ -176,6 +186,21 @@ export class SchiessenFormPage {
     return control.invalid && control.touched;
   }
 
+  /** Wählt den nächsten gespeicherten Stand im Umkreis von 2 km anhand des GPS-Standorts vor. */
+  private async standVorschlagen(): Promise<void> {
+    const position = await this.standort.aktuellePosition();
+    if (!position) return;
+    const naechster = findeNaechsten(position, this.schiessstaende(), MAX_DISTANZ_VORSCHLAG_KM);
+    this.vorgeschlagenerStand.set(naechster);
+    if (naechster) {
+      this.formular.controls.schiessstandId.setValue(naechster.id);
+    }
+  }
+
+  private hatStaendeMitKoordinaten(): boolean {
+    return this.schiessstaende().some((stand) => stand.latitude !== null && stand.longitude !== null);
+  }
+
   private setzeFoto(foto: Blob | null): void {
     if (!foto) return;
     this.neuesFoto = foto;
@@ -208,7 +233,8 @@ export class SchiessenFormPage {
       punkte: Number(werte.punkte),
       mentale_verfassung: werte.mentaleVerfassung!,
       notizen: werte.notizen.trim() || null,
-      foto_pfad: null,
+      // Beim Bearbeiten ohne neues Foto bleibt das bisherige Foto erhalten.
+      foto_pfad: this.gespeicherterFotoPfad,
     };
   }
 
