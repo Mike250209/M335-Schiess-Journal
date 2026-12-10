@@ -1,7 +1,120 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Schiessen erfassen</ion-title>
+    @if (istBearbeitung()) {
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/uebersicht"></ion-back-button>
+    </ion-buttons>
+    }
+    <ion-title>{{ istBearbeitung() ? 'Schiessen bearbeiten' : 'Schiessen erfassen' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding"></ion-content>
+<ion-content class="ion-padding">
+  <form [formGroup]="formular" (ngSubmit)="speichern()">
+    <div class="felder">
+      <div class="feld">
+        <ion-input
+          type="date"
+          label="Datum"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="datum"
+          errorText="Bitte ein Datum wählen, das nicht in der Zukunft liegt."
+        ></ion-input>
+      </div>
+
+      <div class="feld">
+        <ion-segment formControlName="art" aria-label="Art des Schiessens">
+          <ion-segment-button value="Training">
+            <ion-label>Training</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="Wettkampf">
+            <ion-label>Wettkampf</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </div>
+
+      <div class="feld">
+        <ion-select
+          label="Programm"
+          labelPlacement="stacked"
+          fill="outline"
+          placeholder="Programm wählen"
+          interface="action-sheet"
+          formControlName="programmId"
+          errorText="Bitte ein Programm wählen."
+        >
+          @for (programm of programme(); track programm.id) {
+          <ion-select-option [value]="programm.id">{{ programm.name }}</ion-select-option>
+          }
+        </ion-select>
+      </div>
+
+      <div class="feld">
+        <ion-select
+          label="Schiessstand"
+          labelPlacement="stacked"
+          fill="outline"
+          placeholder="Stand wählen (optional)"
+          interface="action-sheet"
+          formControlName="schiessstandId"
+        >
+          <ion-select-option [value]="null">Kein Stand</ion-select-option>
+          @for (stand of schiessstaende(); track stand.id) {
+          <ion-select-option [value]="stand.id">{{ stand.name }}</ion-select-option>
+          }
+        </ion-select>
+      </div>
+
+      <div class="feld">
+        <ion-input
+          type="number"
+          inputmode="numeric"
+          label="Punkte"
+          labelPlacement="stacked"
+          fill="outline"
+          [placeholder]="gewaehltesProgramm() ? 'max. ' + gewaehltesProgramm()!.max_punkte : 'Zuerst Programm wählen'"
+          [helperText]="gewaehltesProgramm() ? gewaehltesProgramm()!.schuss_anzahl + ' Schuss, max. ' + gewaehltesProgramm()!.max_punkte + ' Punkte' : ''"
+          formControlName="punkte"
+          [errorText]="
+            'Bitte eine ganze Zahl zwischen 0 und ' + (gewaehltesProgramm()?.max_punkte ?? 'dem Maximum') + ' eingeben.'
+          "
+        ></ion-input>
+      </div>
+
+      <ion-label class="feld-label">Mentale Verfassung (1 = schlecht, 5 = sehr gut)</ion-label>
+      <div class="feld">
+        <ion-segment formControlName="mentaleVerfassung" aria-label="Mentale Verfassung">
+          @for (stufe of mentaleStufen; track stufe) {
+          <ion-segment-button [value]="stufe">
+            <ion-label>{{ stufe }}</ion-label>
+          </ion-segment-button>
+          }
+        </ion-segment>
+      </div>
+      @if (zeigeFehler('mentaleVerfassung')) {
+      <ion-text color="danger" class="fehler">Bitte die mentale Verfassung wählen.</ion-text>
+      }
+
+      <div class="feld">
+        <ion-textarea
+          label="Notizen"
+          labelPlacement="stacked"
+          fill="outline"
+          placeholder="z.B. Wind von links, Abzug unruhig"
+          [autoGrow]="true"
+          [counter]="true"
+          maxlength="500"
+          formControlName="notizen"
+        ></ion-textarea>
+      </div>
+    </div>
+
+    <ion-button type="submit" expand="block" [disabled]="speichert()">
+      @if (speichert()) {
+      <ion-spinner name="dots"></ion-spinner>
+      } @else { Speichern }
+    </ion-button>
+    <ion-note class="hinweis">Felder ohne «optional» sind Pflichtfelder.</ion-note>
+  </form>
+</ion-content>

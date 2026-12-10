@@ -17,11 +17,11 @@ export const routes: Routes = [
           import('../pages/schiessen-detail/schiessen-detail.page').then((m) => m.SchiessenDetailPage),
       },
       {
-        path: 'erfassen',
+        path: 'uebersicht/:id/bearbeiten',
         loadComponent: () => import('../pages/schiessen-form/schiessen-form.page').then((m) => m.SchiessenFormPage),
       },
       {
-        path: 'erfassen/:id',
+        path: 'erfassen',
         loadComponent: () => import('../pages/schiessen-form/schiessen-form.page').then((m) => m.SchiessenFormPage),
       },
       {
