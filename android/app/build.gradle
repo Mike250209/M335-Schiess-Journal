@@ -11,7 +11,7 @@ android {
     namespace = "io.ionic.starter"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.ionic.starter"
+        applicationId "mike.mamie.schiessjournal"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

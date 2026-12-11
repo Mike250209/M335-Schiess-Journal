@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">M335-Schiess-Journal</string>
-    <string name="title_activity_main">M335-Schiess-Journal</string>
-    <string name="package_name">io.ionic.starter</string>
-    <string name="custom_url_scheme">io.ionic.starter</string>
+    <string name="app_name">Schiess-Journal</string>
+    <string name="title_activity_main">Schiess-Journal</string>
+    <string name="package_name">mike.mamie.schiessjournal</string>
+    <string name="custom_url_scheme">mike.mamie.schiessjournal</string>
 </resources>
