@@ -1,7 +1,8 @@
 {
   "name": "M335-Schiess-Journal",
-  "version": "0.0.1",
-  "author": "Ionic Framework",
+  "version": "1.0.0",
+  "description": "Schiess-Journal: Trainings und Wettkämpfe im Schiessstand erfassen (ÜK Modul 335)",
+  "author": "Mike Mamie",
   "homepage": "https://ionicframework.com/",
   "scripts": {
     "ng": "ng",
@@ -73,6 +74,5 @@
     "typescript-eslint": "^8.61.0",
     "vitest": "^5.1.0"
   },
-  "prettier": "@ionic/prettier-config",
-  "description": "An Ionic project"
+  "prettier": "@ionic/prettier-config"
 }
