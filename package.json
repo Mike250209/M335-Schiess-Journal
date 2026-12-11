@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "description": "Schiess-Journal: Trainings und Wettkämpfe im Schiessstand erfassen (ÜK Modul 335)",
   "author": "Mike Mamie",
-  "homepage": "https://ionicframework.com/",
   "scripts": {
     "ng": "ng",
     "prestart": "npm run env",
@@ -48,6 +47,7 @@
     "@capacitor/splash-screen": "^9.0.2",
     "@capacitor/status-bar": "9.0.2",
     "@ionic/angular": "^9.0.0",
+    "@ionic/pwa-elements": "^3.4.0",
     "@supabase/supabase-js": "^2.120.0",
     "ionicons": "^8.1.0",
     "rxjs": "~7.8.0",
