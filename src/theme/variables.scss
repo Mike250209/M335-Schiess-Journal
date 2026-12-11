@@ -96,20 +96,20 @@
   --ion-color-secondary-tint: #7aa4a4;
 }
 
-// Im Dark Mode schwarzer Hintergrund, Kopfzeile und Tab-Leiste mit Grünton. Gleiche Spezifität wie in dark.class.css, damit diese Werte gewinnen.
+// Im Dark Mode dunkelgrauer Hintergrund, Kopfzeile, Tab-Leiste und Karten mit Grünton. Gleiche Spezifität wie in dark.class.css, damit diese Werte gewinnen.
 :root.ion-palette-dark.md,
 :root.ion-palette-dark.ios {
-  --ion-background-color: #000000;
-  --ion-background-color-rgb: 0, 0, 0;
+  --ion-background-color: #1c1c1e;
+  --ion-background-color-rgb: 28, 28, 30;
   --ion-toolbar-background: #0d2626;
   --ion-toolbar-color: #ffffff;
   --ion-tab-bar-background: #0d2626;
   --ion-tab-bar-color: #7fa6a6;
   --ion-tab-bar-color-selected: #4da6a6;
-  --ion-item-background: #000000;
-  --ion-card-background: #121c1c;
-  --ion-color-light: #1a2a2a;
-  --ion-color-light-rgb: 26, 42, 42;
+  --ion-item-background: #1c1c1e;
+  --ion-card-background: #143a3a;
+  --ion-color-light: #2e3232;
+  --ion-color-light-rgb: 46, 50, 50;
   --ion-color-light-contrast: #ffffff;
   --ion-color-light-contrast-rgb: 255, 255, 255;
   --ion-color-light-shade: #1a3c3c;
