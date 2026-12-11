@@ -1,8 +1,9 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { RefresherCustomEvent } from '@ionic/angular';
 import {
+  IonBadge,
   IonCard,
   IonCardContent,
   IonCol,
@@ -28,9 +29,17 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, arrowDownOutline, arrowForwardOutline, arrowUpOutline, imageOutline } from 'ionicons/icons';
+import {
+  add,
+  arrowDownOutline,
+  arrowForwardOutline,
+  arrowUpOutline,
+  cloudOfflineOutline,
+  imageOutline,
+} from 'ionicons/icons';
 
 import type { Programm, Schiessen, Schiessstand } from '../../models/schiess-journal.models';
+import { OfflineService } from '../../services/offline.service';
 import { SupabaseService } from '../../services/supabase.service';
 import { berechneProzent, berechneStatistik } from '../../utils/statistik';
 
@@ -63,11 +72,13 @@ import { berechneProzent, berechneStatistik } from '../../utils/statistik';
     IonFab,
     IonFabButton,
     IonThumbnail,
+    IonBadge,
   ],
 })
 export class UebersichtPage {
   private readonly supabase = inject(SupabaseService);
   private readonly toastController = inject(ToastController);
+  readonly offline = inject(OfflineService);
 
   readonly schiessenListe = signal<Schiessen[]>([]);
   readonly programme = signal<Programm[]>([]);
@@ -88,7 +99,14 @@ export class UebersichtPage {
   });
 
   constructor() {
-    addIcons({ add, arrowUpOutline, arrowDownOutline, arrowForwardOutline, imageOutline });
+    addIcons({ add, arrowUpOutline, arrowDownOutline, arrowForwardOutline, imageOutline, cloudOfflineOutline });
+
+    // Nach einer erfolgreichen Synchronisation die Liste neu laden.
+    effect(() => {
+      if (this.offline.synchronisiert() > 0) {
+        untracked(() => void this.ladeDaten());
+      }
+    });
   }
 
   ionViewWillEnter(): void {
@@ -119,6 +137,8 @@ export class UebersichtPage {
 
   private async ladeDaten(): Promise<void> {
     try {
+      // Ohne Netz direkt den Zwischenspeicher nehmen. Supabase würde sonst mehrere Sekunden lang neu versuchen.
+      if (!this.offline.online()) throw new Error('Keine Verbindung');
       const [schiessen, programme, staende] = await Promise.all([
         this.supabase.getSchiessen(),
         this.supabase.getProgramme(),
@@ -127,7 +147,18 @@ export class UebersichtPage {
       this.schiessenListe.set(schiessen);
       this.programme.set(programme);
       this.schiessstaende.set(staende);
+      await this.offline.zwischenspeichern('schiessen', schiessen);
+      await this.offline.zwischenspeichern('programme', programme);
+      await this.offline.zwischenspeichern('schiessstaende', staende);
     } catch {
+      // Ohne Verbindung die zuletzt geladenen Daten anzeigen.
+      const zwischengespeichert = await this.offline.ausZwischenspeicher<Schiessen[]>('schiessen');
+      if (zwischengespeichert) {
+        this.schiessenListe.set(zwischengespeichert);
+        this.programme.set((await this.offline.ausZwischenspeicher<Programm[]>('programme')) ?? []);
+        this.schiessstaende.set((await this.offline.ausZwischenspeicher<Schiessstand[]>('schiessstaende')) ?? []);
+        return;
+      }
       const toast = await this.toastController.create({
         message: 'Daten konnten nicht geladen werden.',
         duration: 3000,

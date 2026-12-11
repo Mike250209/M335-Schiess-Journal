@@ -56,8 +56,15 @@ export class SupabaseService {
   }
 
   // ---------- Schiessen ----------
-  getSchiessen(): Promise<Schiessen[]> {
-    return this.list<Schiessen>('schiessen', 'datum', false);
+  async getSchiessen(): Promise<Schiessen[]> {
+    // Neueste zuerst; bei gleichem Datum entscheidet der Erfassungszeitpunkt.
+    const { data, error } = await this.client
+      .from('schiessen')
+      .select('*')
+      .order('datum', { ascending: false })
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return data as Schiessen[];
   }
   getSchiessenById(id: string): Promise<Schiessen> {
     return this.get<Schiessen>('schiessen', id);

@@ -2,6 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { SelectCustomEvent, ToggleCustomEvent } from '@ionic/angular';
 import {
+  IonButton,
+  IonChip,
   IonContent,
   IonHeader,
   IonIcon,
@@ -18,10 +20,18 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { informationCircleOutline, locationOutline, moonOutline, ribbonOutline } from 'ionicons/icons';
+import {
+  cloudUploadOutline,
+  informationCircleOutline,
+  locationOutline,
+  moonOutline,
+  ribbonOutline,
+  wifiOutline,
+} from 'ionicons/icons';
 
 import type { Programm } from '../../models/schiess-journal.models';
 import { EinstellungenService } from '../../services/einstellungen.service';
+import { OfflineService } from '../../services/offline.service';
 import { SupabaseService } from '../../services/supabase.service';
 
 @Component({
@@ -43,18 +53,28 @@ import { SupabaseService } from '../../services/supabase.service';
     IonSelect,
     IonSelectOption,
     IonIcon,
+    IonChip,
+    IonButton,
   ],
 })
 export class EinstellungenPage {
   private readonly supabase = inject(SupabaseService);
   private readonly toastController = inject(ToastController);
   readonly einstellungen = inject(EinstellungenService);
+  readonly offline = inject(OfflineService);
 
   readonly programme = signal<Programm[]>([]);
   readonly appVersion = '1.0.0';
 
   constructor() {
-    addIcons({ moonOutline, ribbonOutline, locationOutline, informationCircleOutline });
+    addIcons({
+      moonOutline,
+      ribbonOutline,
+      locationOutline,
+      informationCircleOutline,
+      wifiOutline,
+      cloudUploadOutline,
+    });
   }
 
   async ionViewWillEnter(): Promise<void> {
@@ -68,6 +88,16 @@ export class EinstellungenPage {
       });
       await toast.present();
     }
+  }
+
+  async jetztSynchronisieren(): Promise<void> {
+    const anzahl = await this.offline.synchronisieren();
+    const toast = await this.toastController.create({
+      message: anzahl > 0 ? `${anzahl} Einträge synchronisiert.` : 'Synchronisation nicht möglich.',
+      color: anzahl > 0 ? 'success' : 'warning',
+      duration: 2500,
+    });
+    await toast.present();
   }
 
   async darkModeGeaendert(event: ToggleCustomEvent): Promise<void> {

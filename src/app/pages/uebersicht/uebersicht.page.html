@@ -5,6 +5,12 @@
 </ion-header>
 
 <ion-content>
+  @if (!offline.online()) {
+  <div class="offline-banner" role="status">
+    <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+    Offline – Einträge werden später synchronisiert
+  </div>
+  }
   <ion-refresher slot="fixed" (ionRefresh)="aktualisieren($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
@@ -55,7 +61,22 @@
       <ion-label>Letzte Schiessen</ion-label>
     </ion-list-header>
 
-    @if (laedt()) {
+    @for (eintrag of offline.warteschlange(); track eintrag.lokaleId) {
+    <ion-item>
+      <ion-thumbnail slot="start">
+        @if (eintrag.foto) {
+        <img [src]="eintrag.foto" alt="" />
+        } @else {
+        <div class="kein-foto"><ion-icon name="image-outline" aria-hidden="true"></ion-icon></div>
+        }
+      </ion-thumbnail>
+      <ion-label>
+        <h2>{{ programmName(eintrag.daten.programm_id) }}</h2>
+        <p>{{ eintrag.daten.datum | date: 'dd.MM.yyyy' }} · {{ eintrag.daten.art }}</p>
+        <ion-badge color="warning">nicht synchronisiert</ion-badge>
+      </ion-label>
+    </ion-item>
+    } @if (laedt()) {
     <div class="ion-text-center ion-padding">
       <ion-spinner></ion-spinner>
     </div>

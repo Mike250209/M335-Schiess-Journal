@@ -38,6 +38,32 @@
     </ion-item>
 
     <ion-list-header>
+      <ion-label>Synchronisation</ion-label>
+    </ion-list-header>
+    <ion-item>
+      <ion-icon slot="start" name="wifi-outline" aria-hidden="true"></ion-icon>
+      <ion-label>Netzstatus</ion-label>
+      <ion-chip slot="end" [color]="offline.online() ? 'success' : 'warning'">
+        {{ offline.online() ? 'Online' : 'Offline' }}
+      </ion-chip>
+    </ion-item>
+    <ion-item>
+      <ion-icon slot="start" name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+      <ion-label>Nicht synchronisiert</ion-label>
+      <ion-note slot="end"
+        >{{ offline.warteschlange().length }} {{ offline.warteschlange().length === 1 ? 'Eintrag' : 'Einträge'
+        }}</ion-note
+      >
+    </ion-item>
+    @if (offline.warteschlange().length > 0 && offline.online()) {
+    <ion-item lines="none">
+      <ion-button expand="block" fill="outline" class="sync-button" (click)="jetztSynchronisieren()"
+        >Jetzt synchronisieren</ion-button
+      >
+    </ion-item>
+    }
+
+    <ion-list-header>
       <ion-label>Info</ion-label>
     </ion-list-header>
     <ion-item>

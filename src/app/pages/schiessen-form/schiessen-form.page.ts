@@ -29,6 +29,7 @@ import { cameraOutline, closeCircle, imagesOutline } from 'ionicons/icons';
 import type { NeuesSchiessen, Programm, Schiessstand } from '../../models/schiess-journal.models';
 import { EinstellungenService } from '../../services/einstellungen.service';
 import { KameraService } from '../../services/kamera.service';
+import { OfflineService } from '../../services/offline.service';
 import { StandortService } from '../../services/standort.service';
 import { SupabaseService } from '../../services/supabase.service';
 import { findeNaechsten } from '../../utils/distanz';
@@ -71,6 +72,7 @@ export class SchiessenFormPage {
   private readonly kamera = inject(KameraService);
   private readonly standort = inject(StandortService);
   private readonly einstellungen = inject(EinstellungenService);
+  private readonly offline = inject(OfflineService);
 
   /** Id aus der Route `uebersicht/:id/bearbeiten`. Ohne Id wird ein neues Schiessen erfasst. */
   readonly id = input<string>();
@@ -122,9 +124,7 @@ export class SchiessenFormPage {
 
   async ionViewWillEnter(): Promise<void> {
     try {
-      const [programme, staende] = await Promise.all([this.supabase.getProgramme(), this.supabase.getSchiessstaende()]);
-      this.programme.set(programme);
-      this.schiessstaende.set(staende);
+      await this.ladeAuswahllisten();
 
       const id = this.id();
       if (id) {
@@ -151,17 +151,21 @@ export class SchiessenFormPage {
     this.speichert.set(true);
     try {
       const daten = this.formularDaten();
-      if (this.neuesFoto) {
-        daten.foto_pfad = await this.supabase.uploadFoto(this.neuesFoto);
-      }
       const id = this.id();
       if (id) {
+        if (this.neuesFoto) {
+          daten.foto_pfad = await this.supabase.uploadFoto(this.neuesFoto);
+        }
         await this.supabase.updateSchiessen(id, daten);
         await this.zeigeMeldung('Änderungen gespeichert.', 'success');
         await this.router.navigate(['/tabs/uebersicht', id]);
       } else {
-        await this.supabase.createSchiessen(daten);
-        await this.zeigeMeldung('Schiessen gespeichert.', 'success');
+        const ergebnis = await this.offline.schiessenSpeichern(daten, this.neuesFoto);
+        if (ergebnis === 'online') {
+          await this.zeigeMeldung('Schiessen gespeichert.', 'success');
+        } else {
+          await this.zeigeMeldung('Offline gespeichert. Wird bei Verbindung synchronisiert.', 'warning');
+        }
         this.zuruecksetzen();
         await this.router.navigate(['/tabs/uebersicht']);
       }
@@ -189,6 +193,24 @@ export class SchiessenFormPage {
   zeigeFehler(feld: keyof typeof this.formular.controls): boolean {
     const control = this.formular.controls[feld];
     return control.invalid && control.touched;
+  }
+
+  /** Lädt Programme und Stände. Ohne Verbindung werden die zuletzt geladenen Daten verwendet. */
+  private async ladeAuswahllisten(): Promise<void> {
+    try {
+      // Ohne Netz direkt den Zwischenspeicher nehmen. Supabase würde sonst mehrere Sekunden lang neu versuchen.
+      if (!this.offline.online()) throw new Error('Keine Verbindung');
+      const [programme, staende] = await Promise.all([this.supabase.getProgramme(), this.supabase.getSchiessstaende()]);
+      this.programme.set(programme);
+      this.schiessstaende.set(staende);
+      await this.offline.zwischenspeichern('programme', programme);
+      await this.offline.zwischenspeichern('schiessstaende', staende);
+    } catch (fehler) {
+      const programme = await this.offline.ausZwischenspeicher<Programm[]>('programme');
+      if (!programme) throw fehler;
+      this.programme.set(programme);
+      this.schiessstaende.set((await this.offline.ausZwischenspeicher<Schiessstand[]>('schiessstaende')) ?? []);
+    }
   }
 
   /** Übernimmt das Standardprogramm aus den Einstellungen, falls noch keines gewählt ist. */
